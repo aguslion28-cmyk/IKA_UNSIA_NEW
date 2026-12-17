@@ -1,0 +1,35 @@
+# ============================================================
+# .htaccess - ROOT APLIKASI SIBAPER
+# Sistem Informasi Persediaan ATK
+# Apache 2.4 / XAMPP
+# ============================================================
+
+Options -Indexes
+
+RewriteEngine On
+
+# URL utama: /sibaper/ -> public/index.php tanpa mengubah URL browser
+RewriteRule ^$ public/index.php [L]
+
+# Sembunyikan folder public dari URL untuk file PHP dan aset publik.
+# Contoh: /sibaper/barang.php -> /sibaper/public/barang.php (internal)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)$ public/$1 [L]
+
+# Blok folder internal aplikasi
+RewriteRule ^(?:app|config|database|views)(?:/|$) - [F,L,NC]
+
+# Blok file sensitif/dokumentasi pada root
+<FilesMatch "^(?:README|SECURITY_FIX3|FIX2_CHANGELOG|PHP_SYNTAX_CHECK|TEST_CHECKLIST|UPDATE_FIX7|HTACCESS_FIX4|PRINT_BUKTI_PERMOHONAN_FIX5).*\.(?:md|txt)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(?:composer\.json|composer\.lock|phpunit\.xml|\.env|\.env\..*)$">
+    Require all denied
+</FilesMatch>
+
+# Jangan izinkan akses langsung ke file kontrol Apache/Git
+<FilesMatch "^(?:\.htaccess|\.htpasswd|\.git|\.gitignore)$">
+    Require all denied
+</FilesMatch>

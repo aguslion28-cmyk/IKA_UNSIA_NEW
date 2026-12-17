@@ -1,0 +1,5 @@
+var CACHE_NAME='sibaper-static-v13';
+var STATIC_ASSETS=['./assets/css/app.css','./assets/js/app.js','./assets/images/icon-192.png','./assets/images/icon-512.png'];
+self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return c.addAll(STATIC_ASSETS).catch(function(){return Promise.resolve();});}).then(function(){return self.skipWaiting();}));});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){if(k!==CACHE_NAME)return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
+self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);if(u.origin!==self.location.origin)return;var st=u.pathname.indexOf('/assets/')!==-1||u.pathname.indexOf('/manifest.webmanifest')!==-1;if(st)e.respondWith(caches.match(r).then(function(c){return c||fetch(r).then(function(res){var cp=res.clone();caches.open(CACHE_NAME).then(function(x){x.put(r,cp);});return res;});}));});

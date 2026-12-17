@@ -1,0 +1,31 @@
+# ============================================================
+# .htaccess - WEB ROOT / PUBLIC
+# Sistem Informasi Persediaan ATK
+# ============================================================
+
+Options -Indexes
+DirectoryIndex index.php
+
+# Header keamanan dasar
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Jangan tampilkan file konfigurasi/dokumentasi jika kelak diletakkan di public
+<FilesMatch "\.(?:env|ini|log|sql|bak|old|orig|dist|md|txt)$">
+    Require all denied
+</FilesMatch>
+
+# Jangan tampilkan file tersembunyi / konfigurasi Apache
+<FilesMatch "^(?:\.htaccess|\.htpasswd|\.git.*)$">
+    Require all denied
+</FilesMatch>
+
+# Installer hanya boleh diakses dari localhost.
+# Setelah instalasi selesai, disarankan menghapus/rename install.php.
+<Files "install.php">
+    Require local
+</Files>

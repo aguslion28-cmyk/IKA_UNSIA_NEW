@@ -1,0 +1,3 @@
+# Folder internal - tidak boleh diakses langsung melalui browser
+Options -Indexes
+Require all denied

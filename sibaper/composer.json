@@ -1,0 +1,9 @@
+{
+  "require": {
+    "php": "^8.2"
+  },
+  "suggest": {
+    "dompdf/dompdf": "Opsional untuk PDF server-side pada lingkungan PHP yang mendukung",
+    "phpoffice/phpspreadsheet": "Opsional untuk XLSX server-side pada lingkungan PHP yang mendukung"
+  }
+}
