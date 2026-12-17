@@ -158,6 +158,11 @@ $selectedPegawai=$isEdit?(int)$edit['pegawai_id']:0;
 <?php if(!$isPegawaiUser):?><div class="collapse mb-3" id="printPengeluaran"><div class="card"><div class="card-body"><form class="row g-2 align-items-end" method="get" action="<?=url('cetak_pengeluaran.php')?>" target="_blank"><div class="col-md-3"><label class="form-label">Periode Cetak</label><select name="periode" id="printPeriode" class="form-select"><option value="harian">Harian (Rentang Tanggal)</option><option value="bulanan">Bulanan (1 Bulan Penuh)</option><option value="tahunan">Tahunan (1 Tahun Penuh)</option></select></div><div class="col-md-3 print-group" data-periode="harian"><label class="form-label">Dari Tanggal</label><input type="date" name="tanggal_awal" id="printTanggalAwal" value="<?=date('Y-m-d')?>" class="form-control" required></div><div class="col-md-3 print-group" data-periode="harian"><label class="form-label">Sampai Tanggal</label><input type="date" name="tanggal_akhir" id="printTanggalAkhir" value="<?=date('Y-m-d')?>" class="form-control" required></div><div class="col-md-4 print-group d-none" data-periode="bulanan"><label class="form-label">Bulan</label><input type="month" name="bulan" id="printBulan" value="<?=date('Y-m')?>" class="form-control" disabled required></div><div class="col-md-3 print-group d-none" data-periode="tahunan"><label class="form-label">Tahun</label><input type="number" name="tahun" id="printTahun" min="2000" max="2099" value="<?=date('Y')?>" class="form-control" disabled required></div><div class="col-md-2"><button class="btn btn-success w-100"><i class="bi bi-printer"></i> Cetak</button></div></form></div></div></div><?php endif;?>
 <div class="card"><div class="card-body table-responsive"><table class="table datatable"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Pemohon</th><th>Bagian</th><th>Qty</th><th>Keperluan</th><th>Status</th><th>Aksi</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=e($r['nomor_pengeluaran'])?></td><td><?=e($r['tanggal'])?></td><td><?=e($r['nama_pemohon'])?><br><?php if($r['master_pegawai_id']):?><small class="text-success"><i class="bi bi-person-check"></i> Terdaftar</small><?php else:?><small class="text-danger"><i class="bi bi-person-x"></i> Tidak terdaftar</small><?php endif;?></td><td><?=e($r['bidang'])?></td><td><?=$r['total_qty']?></td><td><?=e($r['keperluan'])?></td><td><?php if($r['status_verifikasi']==='DISETUJUI'):?><span class="badge bg-success">Disetujui</span><br><small><?=e($r['verifikator_nama'])?></small><?php elseif($r['status_verifikasi']==='DITOLAK'):?><span class="badge bg-danger">Ditolak Otomatis</span><br><small>Pemohon tidak terdaftar</small><?php else:?><span class="badge bg-warning text-dark">Menunggu Verifikasi Administrator</span><?php endif;?></td><td class="text-nowrap"><?php if(pengeluaran_can_manage($r)):?><a class="btn btn-sm btn-outline-secondary" href="<?=url('pengeluaran.php?edit='.(int)$r['id'])?>"><i class="bi bi-pencil"></i> Edit</a> <form method="post" class="d-inline" onsubmit="return confirm('Hapus transaksi ini? Stok akan dikembalikan bila transaksi bukan permohonan ditolak.')"><?=csrf_field()?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=$r['id']?>"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Hapus</button></form><?php endif;?> <a class="btn btn-sm btn-outline-primary" target="_blank" href="<?=url('cetak_pengeluaran.php?id='.(int)$r['id'])?>"><i class="bi bi-printer"></i> Cetak Bukti</a> <?php if(has_role('Administrator') && $r['status_verifikasi']==='MENUNGGU'):?><form method="post" class="d-inline" onsubmit="return confirm('Verifikasi transaksi ini sebagai Administrator?')"><?=csrf_field()?><input type="hidden" name="action" value="verify"><input type="hidden" name="id" value="<?=$r['id']?>"><button class="btn btn-sm btn-success"><i class="bi bi-check-circle"></i> Verifikasi</button></form><?php endif;?></td></tr><?php endforeach;?></tbody></table></div></div>
 <style>
+#form.show{position:relative;z-index:1060;overflow:visible}
+#form .card{overflow:visible}
+.barang-picker{position:relative;z-index:1}
+.barang-picker.is-open{z-index:2050}
+.barang-picker-list{z-index:2055!important;background:#fff}
 .barang-picker-list .list-group-item{cursor:pointer;text-align:left;font-size:.92rem}
 .barang-picker-list .list-group-item:hover,.barang-picker-list .list-group-item.active{background:#eaf2ff;color:#174ea6}
 .barang-picker-list .barang-empty{cursor:default;color:#6c757d}
@@ -198,6 +203,17 @@ $selectedPegawai=$isEdit?(int)$edit['pegawai_id']:0;
       var opt=select.options[select.selectedIndex];
       return select.value && opt ? opt.text : '';
     }
+    function openList(){
+      document.querySelectorAll('.barang-picker.is-open').forEach(function(p){
+        if(p!==picker){p.classList.remove('is-open');var l=p.querySelector('.barang-picker-list');if(l)l.style.display='none';}
+      });
+      picker.classList.add('is-open');
+      list.style.display='block';
+    }
+    function closeList(){
+      picker.classList.remove('is-open');
+      list.style.display='none';
+    }
     function render(){
       var q=input.value.toLowerCase().trim(), matches=[];
       Array.prototype.forEach.call(select.options,function(opt){
@@ -210,17 +226,18 @@ $selectedPegawai=$isEdit?(int)$edit['pegawai_id']:0;
         matches.forEach(function(opt){
           var item=document.createElement('button');item.type='button';item.className='list-group-item list-group-item-action'+(opt.value===select.value?' active':'');
           item.textContent=opt.text;
-          item.addEventListener('mousedown',function(ev){ev.preventDefault();select.value=opt.value;input.value=opt.text;input.setCustomValidity('');list.style.display='none';});
+          item.addEventListener('mousedown',function(ev){ev.preventDefault();select.value=opt.value;input.value=opt.text;input.setCustomValidity('');closeList();});
           list.appendChild(item);
         });
       }
-      list.style.display='block';
+      openList();
     }
     input.value=selectedText();
     input.addEventListener('focus',function(){input.value='';render();});
+    input.addEventListener('click',function(){if(list.style.display==='none'){input.value='';render();}});
     input.addEventListener('input',function(){select.value='';input.setCustomValidity('Pilih salah satu barang dari daftar.');render();});
     input.addEventListener('keydown',function(ev){
-      if(ev.key==='Escape'){list.style.display='none';input.value=selectedText();}
+      if(ev.key==='Escape'){closeList();input.value=selectedText();}
       if(ev.key==='Enter' && list.style.display!=='none'){
         ev.preventDefault();var first=list.querySelector('button');if(first)first.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));
       }
@@ -229,7 +246,7 @@ $selectedPegawai=$isEdit?(int)$edit['pegawai_id']:0;
       window.setTimeout(function(){
         if(!select.value){input.value='';input.setCustomValidity('Pilih salah satu barang dari daftar.');}
         else {input.value=selectedText();input.setCustomValidity('');}
-        list.style.display='none';
+        closeList();
       },120);
     });
     if(select.value){input.setCustomValidity('');}
@@ -253,6 +270,7 @@ $selectedPegawai=$isEdit?(int)$edit['pegawai_id']:0;
       var rows=document.querySelectorAll('.out-row');
       if(rows.length>1)e.target.closest('.out-row').remove();
     } else if(!e.target.closest('.barang-picker')){
+      document.querySelectorAll('.barang-picker.is-open').forEach(function(p){p.classList.remove('is-open');});
       document.querySelectorAll('.barang-picker-list').forEach(function(list){list.style.display='none';});
     }
   });
