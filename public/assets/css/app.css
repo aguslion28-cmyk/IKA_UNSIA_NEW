@@ -1,10 +1,17 @@
 /* SIBAPER - Responsive / Fullscreen UI */
 *{box-sizing:border-box}
 html,body{width:100%;min-height:100%;margin:0}
-body{background:#f4f6f9;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
-.topbar{background:#0d3b66;min-height:58px;width:100%;display:flex;align-items:center}
-.topbar .container-fluid{min-height:58px}
-.topbar .navbar-brand{font-size:clamp(.95rem,1.8vw,1.2rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body{background:#f4f6f9;font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.topbar{background:#0d3b66;min-height:68px;width:100%;display:flex;align-items:center;padding-top:6px;padding-bottom:6px}
+.topbar .container-fluid{min-height:56px}
+.topbar-left{min-width:0;flex:1 1 auto}
+.topbar .navbar-brand.brand-lockup{display:inline-flex;align-items:center;gap:14px;padding:2px 0;margin-right:0;min-width:0;max-width:100%;white-space:normal;line-height:1.15}
+.brand-logo{width:50px;height:50px;border-radius:50%;object-fit:contain;padding:2px;background:transparent;border:1.5px solid #d4b04c;flex-shrink:0}
+.brand-divider{width:1px;height:34px;background:rgba(255,255,255,.22);flex-shrink:0}
+.brand-text{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.brand-gov{font-size:clamp(.78rem,1.25vw,.96rem);font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-app{font-size:clamp(.78rem,1.25vw,.96rem);font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-app-accent{color:#22d3ee}
 .sidebar{width:250px;min-height:calc(100vh - 58px);background:#123b5d;color:#fff;flex-shrink:0;padding:12px 10px;overflow-y:auto;position:sticky;top:0}
 .sidebar a{display:block;color:#dce8f2;text-decoration:none;padding:10px 13px;border-radius:8px;margin:2px 0}
 .sidebar a:hover,.sidebar a.active{background:#1e567e;color:#fff}
@@ -225,7 +232,12 @@ button,.btn,.form-control,.form-select,.form-check-input,.dropdown-item{touch-ac
  .table td,.table th{padding:.55rem .5rem}.user-info{max-width:30vw}
 }
 @media(max-width:575.98px){
- .topbar .navbar-brand{max-width:45vw}#installAppBtn{font-size:.78rem;padding:.35rem .55rem}
+ .topbar .navbar-brand.brand-lockup{max-width:calc(100vw - 74px);gap:10px}
+ .brand-logo{width:38px;height:38px;padding:2px}
+ .brand-divider{height:26px}
+ .brand-gov{font-size:.66rem;letter-spacing:.02em}
+ .brand-app{font-size:.66rem;letter-spacing:.02em}
+ #installAppBtn{font-size:.78rem;padding:.35rem .55rem}
  .user-info{display:none!important}.login-card{padding:24px 18px}.login-page{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
