@@ -45,7 +45,7 @@ $menuPengaturanVisible = menu_policy_visible('users') || menu_policy_visible('lo
 <?php if(is_super_admin()):?><div class="menu-title">SUPER ADMIN</div>
 <?php if(menu_policy_visible('menu_policy')):?><a href="<?=url('menu_policy.php')?>"><i class="bi bi-sliders"></i> Kebijakan Tampilan Menu</a><?php endif;?>
 <form method="post" action="<?=url('switch_opd.php')?>" class="px-3 pb-2"><?=csrf_field()?><input type="hidden" name="redirect" value="<?=e($_SERVER['REQUEST_URI'])?>"><select name="opd_id" class="form-select form-select-sm mb-2" onchange="this.form.submit()"><?php $switchOpds=db_master()->query("SELECT id,nama_opd FROM opds WHERE is_active=1 ORDER BY nama_opd")->fetchAll(); foreach($switchOpds as $so):?><option value="<?=$so['id']?>" <?=$so['id']==(int)auth()['opd_id']?'selected':''?>><?=e($so['nama_opd'])?></option><?php endforeach;?></select></form><?php endif;?>
-<div class="sidebar-logout"><a href="<?=url('logout.php')?>" class="logout-link" onclick="return confirm('Yakin ingin keluar dari SIBAPER?');"><i class="bi bi-box-arrow-right"></i> Keluar</a></div>
+<div class="sidebar-logout"><a href="<?=url('logout.php')?>" class="logout-link"><i class="bi bi-box-arrow-right"></i> Keluar</a></div>
 <div class="sidebar-copyright text-center small mt-3 px-2" style="color: #8fb0c9; font-size: 11px;">&copy; by 4905@Diskominfo_PPU</div>
 </aside><main class="content container-fluid p-4<?= $is_dashboard ? ' dashboard-content' : '' ?>">
 <?php if($flash):?><div class="alert alert-<?=e($flash['type'])?> alert-dismissible fade show"><?=e($flash['message'])?><button class="btn-close" data-bs-dismiss="alert"></button></div><?php endif;?>
